@@ -1,0 +1,143 @@
+<div class="chat-wrapper">
+  
+  <!-- Message stream scrollbox -->
+  <div class="message-stream" #scrollContainer>
+    
+    <!-- Empty Chat State / Prompts Presets -->
+    <div *ngIf="messages.length === 0" class="empty-chat-welcome">
+      <div class="welcome-heading">
+        <svg class="welcome-leaf" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 3.58 1 9.8a7 7 0 0 1-9 8.2Z"/>
+          <path d="M9 22v-4h-4v-4H2"/>
+        </svg>
+        <h3>Cultivate Farming Insights</h3>
+        <p>Your interactive AI agricultural specialist is ready. Select a preset advisor prompt below or type your own question to start analyzing soil, cropping, or pests.</p>
+      </div>
+
+      <div class="preset-suggestions-grid">
+        <div 
+          *ngFor="let p of presets" 
+          class="preset-card" 
+          (click)="selectPreset(p.query)"
+        >
+          <span class="preset-icon">{{ p.icon }}</span>
+          <div class="preset-info">
+            <span class="preset-title">{{ p.title }}</span>
+            <span class="preset-desc">{{ p.description }}</span>
+          </div>
+          <svg class="preset-arrow" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M5 12h14M12 5l7 7-7 7"/>
+          </svg>
+        </div>
+      </div>
+    </div>
+
+    <!-- Active Message Bubbles -->
+    <div *ngIf="messages.length > 0" class="bubbles-list">
+      <div 
+        *ngFor="let msg of messages" 
+        class="message-bubble-row"
+        [ngClass]="{'user-row': msg.role === 'user', 'bot-row': msg.role === 'assistant'}"
+      >
+        <!-- Icon -->
+        <div class="bubble-avatar" [ngClass]="{'user-avatar': msg.role === 'user', 'bot-avatar': msg.role === 'assistant'}">
+          <svg *ngIf="msg.role === 'assistant'" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 20V10M18 20V4M6 20v-4"/>
+            <path d="M3 20h18"/>
+          </svg>
+          <svg *ngIf="msg.role === 'user'" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/>
+            <circle cx="12" cy="7" r="4"/>
+          </svg>
+        </div>
+
+        <!-- Bubble container -->
+        <div class="message-bubble" [ngClass]="{'user-bubble': msg.role === 'user', 'bot-bubble': msg.role === 'assistant'}">
+          <!-- Formatted Content -->
+          <div class="bubble-content" [innerHTML]="getParsedContent(msg.content)"></div>
+
+          <!-- Utility actions footer (Bot only) -->
+          <div *ngIf="msg.role === 'assistant' && msg.content" class="bubble-actions">
+            <!-- Copy -->
+            <button class="bubble-action-btn" (click)="copyToClipboard(msg.content)" title="Copy text">
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <rect width="14" height="14" x="8" y="8" rx="2" ry="2"/>
+                <path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/>
+              </svg>
+            </button>
+            
+            <!-- Speak Out -->
+            <button 
+              class="bubble-action-btn" 
+              (click)="toggleSpeak(msg)" 
+              [ngClass]="{'speaking-active': currentlyReadingMessage === msg}"
+              [title]="currentlyReadingMessage === msg ? 'Stop reading' : 'Read aloud'"
+            >
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/>
+                <path d="M19.07 4.93a10 10 0 0 1 0 14.14M15.54 8.46a5 5 0 0 1 0 7.07"/>
+              </svg>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Thinking/Streaming Indicator -->
+      <div *ngIf="isLoading() && messages[messages.length - 1]?.role === 'user'" class="message-bubble-row bot-row">
+        <div class="bubble-avatar bot-avatar">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 20V10M18 20V4M6 20v-4"/>
+            <path d="M3 20h18"/>
+          </svg>
+        </div>
+        <div class="message-bubble bot-bubble loading-bubble">
+          <div class="sprout-loader">
+            <span class="sprout-dot-load"></span>
+            <span class="sprout-dot-load"></span>
+            <span class="sprout-dot-load"></span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Bottom Input and Disclaimer section -->
+  <div class="input-panel">
+    <!-- Error banner if any -->
+    <div *ngIf="errorMsg()" class="error-banner">
+      <svg class="error-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"/>
+        <line x1="12" y1="9" x2="12" y2="13"/>
+        <line x1="12" y1="17" x2="12.01" y2="17"/>
+      </svg>
+      <span>{{ errorMsg() }}</span>
+    </div>
+
+    <!-- Input text bar -->
+    <div class="input-bar-container">
+      <textarea 
+        class="chat-textarea" 
+        [(ngModel)]="userInput" 
+        (keydown)="handleKeyDown($event)"
+        placeholder="Ask a question (e.g., 'What crops to rotate with cabbage?', 'Urea dosage for maize')"
+        rows="1"
+        [disabled]="isLoading()"
+      ></textarea>
+
+      <button 
+        class="send-message-btn" 
+        [disabled]="userInput.trim().length === 0 || isLoading()" 
+        (click)="sendMessage()"
+      >
+        <svg class="send-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M22 2 11 13M22 2l-7 20-4-9-9-4Z"/>
+        </svg>
+      </button>
+    </div>
+
+    <div class="chat-disclaimer">
+      AgriChat Advisor provides generic horticultural guidelines. Please cross-reference local temperature conditions and local regulations before spraying chemicals.
+    </div>
+  </div>
+
+</div>

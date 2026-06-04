@@ -1,0 +1,111 @@
+/* Global Variables & Colors */
+:root {
+  /* LIGHT MODE (Nature Sand & Herb) */
+  --bg-app: #F5F4F0;
+  --bg-header: rgba(245, 244, 240, 0.85);
+  --bg-sidebar: #EBEAE4;
+  --bg-card: #FFFFFF;
+  --bg-card-alt: #F8F7F4;
+  --bg-input: #FFFFFF;
+  --bg-hover: #DFDDD5;
+  --bg-active: #E6E2D3;
+  --bg-footer: #E2E0D8;
+  --border-color: rgba(45, 106, 79, 0.12);
+  
+  --text-heading: #1B2E24;
+  --text-main: #3C4E44;
+  --text-muted: #6B7C72;
+  
+  --accent-primary: #2D6A4F;     /* Forest Green */
+  --accent-hover: #1B4332;
+  --accent-secondary: #D4A373;   /* Sandy Harvest Gold */
+  
+  --success-color: #2D6A4F;
+  --warning-color: #D4A373;
+  --danger-color: #BC4749;
+}
+
+:root.dark {
+  /* DARK MODE (Deep Forest Soil & Emerald) */
+  --bg-app: #0A0D0B;
+  --bg-header: rgba(10, 13, 11, 0.85);
+  --bg-sidebar: #111713;
+  --bg-card: #18201B;
+  --bg-card-alt: #131A16;
+  --bg-input: #0E1210;
+  --bg-hover: #222E26;
+  --bg-active: #2C3C32;
+  --bg-footer: #0F1411;
+  --border-color: rgba(255, 255, 255, 0.08);
+  
+  --text-heading: #F1F4F2;
+  --text-main: #C3D1C8;
+  --text-muted: #829589;
+  
+  --accent-primary: #52B788;     /* Mint/Emerald Sprout */
+  --accent-hover: #74C69D;
+  --accent-secondary: #E9C46A;   /* Golden Straw Yellow */
+  
+  --success-color: #52B788;
+  --warning-color: #E9C46A;
+  --danger-color: #E57373;
+}
+
+/* Global Reset */
+html, body {
+  margin: 0;
+  padding: 0;
+  height: 100%;
+  width: 100%;
+  font-family: 'Inter', 'Outfit', sans-serif;
+  background-color: var(--bg-app);
+  color: var(--text-main);
+  overflow: hidden;
+  transition: background-color 0.3s ease, color 0.3s ease;
+}
+
+/* Typography Headings */
+h1, h2, h3, h4, h5, h6 {
+  font-family: 'Playfair Display', serif;
+  color: var(--text-heading);
+  margin-top: 0;
+  margin-bottom: 0.5rem;
+}
+
+/* Custom Scrollbar Styles */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: var(--border-color);
+  border-radius: 9999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: var(--accent-primary);
+}
+
+/* Utilities */
+.text-center {
+  text-align: center;
+}
+
+.flex {
+  display: flex;
+}
+
+.flex-1 {
+  flex: 1;
+}
+
+/* Focus outline helpers */
+*:focus-visible {
+  outline: 2px solid var(--accent-primary);
+  outline-offset: 2px;
+}

@@ -1,0 +1,138 @@
+<div class="sidebar-wrapper">
+  <!-- Actions Header -->
+  <div class="sidebar-header">
+    <button class="new-chat-btn" (click)="startNewChat()">
+      <svg class="btn-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M5 12h14M12 5v14"/>
+      </svg>
+      <span>New Advisory Chat</span>
+    </button>
+  </div>
+
+  <!-- Conversations History List -->
+  <div class="history-container">
+    <div class="section-title-bar">
+      <span class="section-title">Advisory History</span>
+      <button *ngIf="conversations.length > 0" class="clear-all-btn" (click)="clearAllChats()" title="Clear all history">
+        Clear All
+      </button>
+    </div>
+
+    <!-- Empty State -->
+    <div *ngIf="conversations.length === 0" class="empty-history">
+      <svg class="empty-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>
+      </svg>
+      <p>No recent chats</p>
+      <span>Ask a crop or soil query to begin.</span>
+    </div>
+
+    <!-- Conversation List -->
+    <div class="chat-list" *ngIf="conversations.length > 0">
+      <div 
+        *ngFor="let chat of conversations" 
+        class="chat-item" 
+        [ngClass]="{'active': chat.id === activeConversationId}"
+        (click)="selectConversation(chat.id)"
+      >
+        <svg class="chat-item-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>
+        </svg>
+        <span class="chat-title" [title]="chat.title">{{ chat.title }}</span>
+        <button class="delete-chat-btn" (click)="deleteChat(chat.id, $event)" title="Delete session">
+          <svg class="delete-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M3 6h18M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2M10 11v6M14 11v6"/>
+          </svg>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Sidebar Footer with settings panel -->
+  <div class="sidebar-footer" [ngClass]="{'settings-expanded': showSettings()}">
+    <!-- Settings Toggle -->
+    <button class="settings-trigger-btn" (click)="toggleSettings()">
+      <svg class="settings-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.1a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/>
+        <circle cx="12" cy="12" r="3"/>
+      </svg>
+      <span>{{ showSettings() ? 'Close Configuration' : 'Advisor Settings' }}</span>
+      <svg class="chevron-icon" [ngClass]="{'flipped': showSettings()}" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="m18 15-6-6-6 6"/>
+      </svg>
+    </button>
+
+    <!-- Settings Pane -->
+    <div class="settings-pane" *ngIf="showSettings()">
+      <div class="settings-header">
+        <h4>AI Engine Configuration</h4>
+      </div>
+
+      <div class="settings-body">
+        <!-- API Key Input -->
+        <div class="form-group">
+          <label for="apiKey">OpenAI API Key</label>
+          <div class="input-password-wrapper">
+            <input 
+              [type]="isApiKeyVisible() ? 'text' : 'password'" 
+              id="apiKey" 
+              placeholder="sk-proj-..."
+              [(ngModel)]="apiKeyInput" 
+              name="apiKey"
+              class="form-control"
+            />
+            <button class="toggle-password-btn" (click)="toggleApiKeyVisibility()">
+              <svg *ngIf="isApiKeyVisible()" class="eye-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M9.88 9.88a3 3 0 1 0 4.24 4.24M10.73 5.08A10.43 10.43 0 0 1 12 5c7 0 10 7 10 7a13.16 13.16 0 0 1-1.67 2.68M6.61 6.61A13.52 13.52 0 0 0 2 12s3 7 10 7a9.74 9.74 0 0 0 5.39-1.61M2 2l22 22"/>
+              </svg>
+              <svg *ngIf="!isApiKeyVisible()" class="eye-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M2.062 12.348a1 1 0 0 1 0-.696 10.75 10.75 0 0 1 19.876 0 1 1 0 0 1 0 .696 10.75 10.75 0 0 1-19.876 0z"/>
+                <circle cx="12" cy="12" r="3"/>
+              </svg>
+            </button>
+          </div>
+          <span class="help-text">Leave blank to use the Offline Agronomy Mock sandbox.</span>
+        </div>
+
+        <!-- Model Select -->
+        <div class="form-group">
+          <label for="model">Model Choice</label>
+          <select id="model" [(ngModel)]="selectedModelInput" name="selectedModelInput" class="form-control select-control">
+            <option *ngFor="let m of getModels()" [value]="m.id">{{ m.name }}</option>
+          </select>
+        </div>
+
+        <!-- System Prompt Customizer -->
+        <div class="form-group collapsible-group">
+          <button class="prompt-toggle-btn" (click)="togglePromptCustomizer()">
+            <span>Custom System Prompt</span>
+            <svg class="chevron-icon small" [ngClass]="{'flipped': showPromptCustomizer()}" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="m6 9 6 6 6-6"/>
+            </svg>
+          </button>
+          
+          <div class="prompt-customizer-body" *ngIf="showPromptCustomizer()">
+            <textarea 
+              id="systemPrompt" 
+              rows="6" 
+              [(ngModel)]="systemPromptInput" 
+              name="systemPromptInput"
+              class="form-control textarea-control"
+              placeholder="Configure rules for the AI..."
+            ></textarea>
+          </div>
+        </div>
+
+        <!-- Feedback alert -->
+        <div *ngIf="showSaveAlert()" class="save-success-alert">
+          Settings saved successfully!
+        </div>
+
+        <!-- Save Button -->
+        <button class="save-settings-btn" (click)="saveSettings()">
+          Save Configurations
+        </button>
+      </div>
+    </div>
+  </div>
+</div>

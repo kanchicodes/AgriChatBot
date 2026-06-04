@@ -1,0 +1,243 @@
+<div class="widgets-wrapper">
+  <!-- Tab Headers -->
+  <div class="widgets-tabs">
+    <button 
+      class="tab-btn" 
+      [ngClass]="{'active': activeTab() === 'weather'}"
+      (click)="setTab('weather')"
+    >
+      <svg class="tab-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/>
+      </svg>
+      <span>Virtual Farm</span>
+    </button>
+    
+    <button 
+      class="tab-btn" 
+      [ngClass]="{'active': activeTab() === 'fertilizer'}"
+      (click)="setTab('fertilizer')"
+    >
+      <svg class="tab-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 3.58 1 9.8a7 7 0 0 1-9 8.2Z"/>
+        <path d="M9 22v-4h-4v-4H2"/>
+      </svg>
+      <span>NPK Optimizer</span>
+    </button>
+
+    <button 
+      class="tab-btn" 
+      [ngClass]="{'active': activeTab() === 'spacing'}"
+      (click)="setTab('spacing')"
+    >
+      <svg class="tab-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M3 3h18v18H3zM3 9h18M3 15h18M9 3v18M15 3v18"/>
+      </svg>
+      <span>Plant Spacing</span>
+    </button>
+  </div>
+
+  <!-- Tab Contents -->
+  <div class="widgets-content">
+    
+    <!-- Tab 1: Weather Simulator -->
+    <div *ngIf="activeTab() === 'weather'" class="tab-pane weather-pane">
+      <div class="weather-card">
+        <div class="sky-background" [ngClass]="currentSeason()">
+          <div class="clouds"></div>
+          <div class="weather-time">{{ getFormattedTime() }}</div>
+          <div class="season-badge">{{ currentSeason() | uppercase }}</div>
+        </div>
+
+        <div class="weather-metrics">
+          <!-- Temp -->
+          <div class="metric-item">
+            <span class="metric-label">Air Temp</span>
+            <div class="metric-val-wrapper">
+              <span class="metric-val">{{ temperature() }}</span>
+              <span class="metric-unit">°C</span>
+            </div>
+            <span class="metric-sub">{{ sunshine() }}</span>
+          </div>
+
+          <!-- Moisture -->
+          <div class="metric-item">
+            <span class="metric-label">Soil Moisture</span>
+            <div class="metric-val-wrapper">
+              <span class="metric-val">{{ soilMoisture() }}</span>
+              <span class="metric-unit">%</span>
+            </div>
+            <div class="moisture-bar-bg">
+              <div 
+                class="moisture-bar-fill" 
+                [style.width.%]="soilMoisture()"
+                [ngClass]="{
+                  'dry': soilMoisture() < 30,
+                  'optimal': soilMoisture() >= 30 && soilMoisture() <= 75,
+                  'wet': soilMoisture() > 75
+                }"
+              ></div>
+            </div>
+            <span class="metric-sub">
+              {{ soilMoisture() < 30 ? 'Dry (Water Required)' : (soilMoisture() <= 75 ? 'Optimal Moisture' : 'Saturated') }}
+            </span>
+          </div>
+        </div>
+
+        <!-- Simulator actions -->
+        <div class="sim-actions">
+          <button 
+            class="irrigate-btn" 
+            [disabled]="isSprinklerActive()" 
+            (click)="irrigate()"
+            [ngClass]="{'active': isSprinklerActive()}"
+          >
+            <svg class="btn-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12 22a7 7 0 0 0 7-7c0-4.3-7-11-7-11S5 10.7 5 15a7 7 0 0 0 7 7z"/>
+            </svg>
+            <span>{{ isSprinklerActive() ? 'Sprinklers Running...' : 'Irrigate Virtual Field' }}</span>
+          </button>
+
+          <div class="season-selector">
+            <span class="control-label">Change Farm Season:</span>
+            <div class="season-btn-group">
+              <button 
+                *ngFor="let s of ['spring', 'summer', 'autumn', 'winter']" 
+                class="season-btn"
+                [ngClass]="{'active': currentSeason() === s}"
+                (click)="changeSeason(s)"
+                [title]="s"
+              >
+                {{ s[0] | uppercase }}
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Tab 2: NPK Optimizer -->
+    <div *ngIf="activeTab() === 'fertilizer'" class="tab-pane fert-pane">
+      <h3 class="pane-title">NPK Soil Amendment Calculator</h3>
+      <p class="pane-desc">Compute specific fertilizer bag weights needed based on target N-P-K recommendation values.</p>
+
+      <div class="form-grid">
+        <div class="form-group">
+          <label>Target Area Size</label>
+          <input type="number" [(ngModel)]="fertArea" (ngModelChange)="calculateFertilizer()" class="form-control" min="1" />
+        </div>
+        <div class="form-group">
+          <label>Area Unit</label>
+          <select [(ngModel)]="fertUnit" (ngModelChange)="calculateFertilizer()" class="form-control select-control">
+            <option value="sqm">Square Meters (m²)</option>
+            <option value="sqft">Square Feet (ft²)</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="form-grid three-col">
+        <div class="form-group">
+          <label>Target N (g/m²)</label>
+          <input type="number" [(ngModel)]="targetN" (ngModelChange)="calculateFertilizer()" class="form-control N-input" min="0" />
+        </div>
+        <div class="form-group">
+          <label>Target P (g/m²)</label>
+          <input type="number" [(ngModel)]="targetP" (ngModelChange)="calculateFertilizer()" class="form-control P-input" min="0" />
+        </div>
+        <div class="form-group">
+          <label>Target K (g/m²)</label>
+          <input type="number" [(ngModel)]="targetK" (ngModelChange)="calculateFertilizer()" class="form-control K-input" min="0" />
+        </div>
+      </div>
+
+      <div class="fertilizer-results">
+        <h4 class="results-title">Calculated Additions:</h4>
+        
+        <div class="bag-row">
+          <!-- Urea Bag -->
+          <div class="bag-card urea-bag">
+            <div class="bag-badge">N</div>
+            <div class="bag-name">UREA</div>
+            <div class="bag-grade">46-0-0</div>
+            <div class="bag-weight">{{ ureaNeeded >= 1000 ? (ureaNeeded/1000).toFixed(2) + ' kg' : ureaNeeded + ' g' }}</div>
+          </div>
+
+          <!-- DAP Bag -->
+          <div class="bag-card dap-bag">
+            <div class="bag-badge">N-P</div>
+            <div class="bag-name">D.A.P.</div>
+            <div class="bag-grade">18-46-0</div>
+            <div class="bag-weight">{{ dapNeeded >= 1000 ? (dapNeeded/1000).toFixed(2) + ' kg' : dapNeeded + ' g' }}</div>
+          </div>
+
+          <!-- MOP Bag -->
+          <div class="bag-card mop-bag">
+            <div class="bag-badge">K</div>
+            <div class="bag-name">M.O.P.</div>
+            <div class="bag-grade">0-0-60</div>
+            <div class="bag-weight">{{ mopNeeded >= 1000 ? (mopNeeded/1000).toFixed(2) + ' kg' : mopNeeded + ' g' }}</div>
+          </div>
+        </div>
+
+        <div class="agronomy-note">
+          <svg class="note-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="10"/>
+            <path d="M12 16v-4M12 8h.01"/>
+          </svg>
+          <p><strong>Agronomy Note:</strong> DAP supplies both Phosphorus and Nitrogen. Our calculations automatically discount the Nitrogen supplied by DAP (18%) from the Urea requirement to avoid over-fertilization.</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Tab 3: Plant Spacing -->
+    <div *ngIf="activeTab() === 'spacing'" class="tab-pane spacing-pane">
+      <h3 class="pane-title">Plant Density & Spacing Calculator</h3>
+      <p class="pane-desc">Determine the exact seed or seedling count required to plant an area given crop row arrangements.</p>
+
+      <div class="form-grid">
+        <div class="form-group">
+          <label>Field/Bed Area Size</label>
+          <input type="number" [(ngModel)]="areaValue" (ngModelChange)="calculateSpacing()" class="form-control" min="1" />
+        </div>
+        <div class="form-group">
+          <label>Area Unit</label>
+          <select [(ngModel)]="areaUnit" (ngModelChange)="calculateSpacing()" class="form-control select-control">
+            <option value="sqft">Square Feet (ft²)</option>
+            <option value="sqm">Square Meters (m²)</option>
+            <option value="acres">Acres (ac)</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="form-grid">
+        <div class="form-group">
+          <label>Spacing Between Plants (inches)</label>
+          <input type="number" [(ngModel)]="plantSpacing" (ngModelChange)="calculateSpacing()" class="form-control" min="1" />
+        </div>
+        <div class="form-group">
+          <label>Spacing Between Rows (inches)</label>
+          <input type="number" [(ngModel)]="rowSpacing" (ngModelChange)="calculateSpacing()" class="form-control" min="1" />
+        </div>
+      </div>
+
+      <div class="spacing-result-card">
+        <div class="result-badge">Required Density</div>
+        <div class="result-value">{{ seedsRequired | number }}</div>
+        <div class="result-label">Seeds / Seedlings Needed</div>
+        
+        <!-- Interactive visual matrix representation -->
+        <div class="visual-spacing-grid">
+          <div class="visual-row" *ngFor="let r of [1, 2, 3]">
+            <span class="sprout-dot" *ngFor="let d of [1, 2, 3, 4, 5]"></span>
+          </div>
+          <div class="dim-line horizontal" [style.height]="'1px'">
+            <span class="dim-text">Row Spacing: {{ rowSpacing }}"</span>
+          </div>
+          <div class="dim-line vertical" [style.width]="'1px'">
+            <span class="dim-text">Plant Spacing: {{ plantSpacing }}"</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>
